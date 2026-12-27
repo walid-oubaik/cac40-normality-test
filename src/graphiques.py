@@ -30,3 +30,9 @@ def tracer_histogramme_normale(rendements):
     plt.grid(alpha=0.3)
     plt.savefig(dossier_figures / "histogramme_normale.png", dpi=150)
     plt.show()
+
+
+# Exécution directe : trace et enregistre le graphique
+if __name__ == "__main__":
+    rendements = calculer_rendements_log(charger_prix())
+    tracer_histogramme_normale(rendements)
