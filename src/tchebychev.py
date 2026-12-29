@@ -29,3 +29,11 @@ def comparer_jours_extremes(rendements, valeurs_k):
             "Réel / normale": round(reel / normale, 1),
         })
     return pd.DataFrame(lignes)
+
+
+# Exécution directe : affiche et enregistre le tableau
+if __name__ == "__main__":
+    rendements = calculer_rendements_log(charger_prix())
+    tableau = comparer_jours_extremes(rendements, VALEURS_K)
+    print(tableau.to_string(index=False))
+    tableau.to_csv(dossier_resultats / "tchebychev.csv", index=False)
