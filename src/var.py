@@ -22,3 +22,14 @@ def var_normale(rendements, niveau):
 
 
 # Exécution directe : affiche et enregistre les deux VaR
+if __name__ == "__main__":
+    rendements = calculer_rendements_log(charger_prix())
+    historique = var_historique(rendements, NIVEAU)
+    normale = var_normale(rendements, NIVEAU)
+    tableau = pd.DataFrame([
+        {"Méthode": "Historique", "VaR 99 % (%)": round(historique * 100, 4)},
+        {"Méthode": "Loi normale", "VaR 99 % (%)": round(normale * 100, 4)},
+    ])
+    print(tableau.to_string(index=False))
+    print(f"\nRapport historique / normale : {historique / normale:.2f}")
+    tableau.to_csv(dossier_resultats / "var.csv", index=False)
