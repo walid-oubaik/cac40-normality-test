@@ -44,3 +44,21 @@ def tracer_frise(rendements, var, depassements):
     plt.grid(alpha=0.3)
     plt.savefig(dossier_figures / "depassements.png", dpi=150)
     plt.show()
+
+
+# Exécution directe : tableau des dépassements (deux versions) et frise
+if __name__ == "__main__":
+    rendements = calculer_rendements_log(charger_prix())
+    var_totale = var_normale(rendements, NIVEAU)
+
+    apprentissage = rendements[:"2018-12-31"]
+    test = rendements["2019-01-01":]
+    var_apprentissage = var_normale(apprentissage, NIVEAU)
+
+    tableau = pd.DataFrame([
+        resumer_depassements("2010-2026", rendements, var_totale, NIVEAU),
+        resumer_depassements("Test 2019-2026", test, var_apprentissage, NIVEAU),
+    ])
+    print(tableau.to_string(index=False))
+    tableau.to_csv(dossier_resultats / "depassements.csv", index=False)
+    tracer_frise(rendements, var_totale, trouver_depassements(rendements, var_totale))    
