@@ -38,5 +38,9 @@ def tracer_frise(rendements, var, depassements):
     plt.scatter(depassements.index, depassements * 100, color="#d62728", s=14, zorder=3,
                 label=f"Dépassements : {len(depassements)} jours")
     plt.title("Dépassements de la VaR normale à 99 % (2010-2026)")
+    plt.xlabel("Date")
+    plt.ylabel("Rendement journalier (%)")
+    plt.legend(loc="lower left")
+    plt.grid(alpha=0.3)
     plt.savefig(dossier_figures / "depassements.png", dpi=150)
     plt.show()
