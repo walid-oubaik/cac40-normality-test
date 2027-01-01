@@ -2,10 +2,13 @@
 from pathlib import Path
 from math import comb
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
-from var import var_normale
+from donnees import charger_prix, calculer_rendements_log
+from var import var_normale, NIVEAU
 from depassements import trouver_depassements
 
+dossier_resultats = Path(__file__).parent.parent / "resultats"
 dossier_figures = Path(__file__).parent.parent / "figures"
 SEUIL = 0.05
 NB_SIMULATIONS = 10000
@@ -65,3 +68,18 @@ def tester_version(version, rendements_estimation, rendements_test, niveau):
         "Rejet à 5 %": "oui" if p_binomiale < SEUIL else "non",
     }
     return ligne, nombres_simules, observe
+
+
+# Exécution directe : tableau des deux versions et histogramme de la simulation
+if __name__ == "__main__":
+    rendements = calculer_rendements_log(charger_prix())
+    apprentissage = rendements[:"2018-12-31"]
+    test = rendements["2019-01-01":]
+
+    ligne_totale, simules, observe = tester_version("2010-2026", rendements, rendements, NIVEAU)
+    ligne_test, _, _ = tester_version("Test 2019-2026", apprentissage, test, NIVEAU)
+
+    tableau = pd.DataFrame([ligne_totale, ligne_test])
+    print(tableau.to_string(index=False))
+    tableau.to_csv(dossier_resultats / "binomial.csv", index=False)
+    tracer_simulation(simules, observe, len(rendements) * (1 - NIVEAU))
