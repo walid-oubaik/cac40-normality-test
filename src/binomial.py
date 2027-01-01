@@ -1,6 +1,10 @@
 # Étape 6 : test binomial des dépassements de la VaR normale, vérifié par simulation Monte Carlo
+from pathlib import Path
 from math import comb
 import numpy as np
+import matplotlib.pyplot as plt
+
+dossier_figures = Path(__file__).parent.parent / "figures"
 
 
 def p_value_binomiale(k, n, p):
@@ -17,3 +21,20 @@ def simuler_depassements(n, mu, sigma, var, nb_simulations, graine=0):
         faux_rendements = generateur.normal(mu, sigma, n)
         nombres.append(int((faux_rendements < -var).sum()))
     return np.array(nombres)
+
+
+def tracer_simulation(nombres_simules, observe, attendus):
+    """Histogramme des dépassements des faux CAC 40, comparé au nombre observé sur le vrai CAC 40."""
+    plt.figure(figsize=(10, 5))
+    plt.hist(nombres_simules, bins=range(nombres_simules.min(), nombres_simules.max() + 2),
+             color="#2a6fdb", alpha=0.7, label=f"{len(nombres_simules)} faux CAC 40 (loi normale)")
+    plt.axvline(attendus, color="#7f7f7f", linestyle="--", linewidth=1.5,
+                label=f"Attendus : {attendus:.1f}")
+    plt.axvline(observe, color="#d62728", linewidth=2.5, label=f"Vrai CAC 40 : {observe}")
+    plt.title("Dépassements de la VaR normale à 99 % : simulation Monte Carlo (2010-2026)")
+    plt.xlabel("Nombre de dépassements")
+    plt.ylabel("Nombre de simulations")
+    plt.legend(loc="upper left")
+    plt.grid(alpha=0.3)
+    plt.savefig(dossier_figures / "monte_carlo.png", dpi=150)
+    plt.show()
