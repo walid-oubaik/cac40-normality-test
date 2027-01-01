@@ -3,8 +3,12 @@ from pathlib import Path
 from math import comb
 import numpy as np
 import matplotlib.pyplot as plt
+from var import var_normale
+from depassements import trouver_depassements
 
 dossier_figures = Path(__file__).parent.parent / "figures"
+SEUIL = 0.05
+NB_SIMULATIONS = 10000
 
 
 def p_value_binomiale(k, n, p):
@@ -38,3 +42,26 @@ def tracer_simulation(nombres_simules, observe, attendus):
     plt.grid(alpha=0.3)
     plt.savefig(dossier_figures / "monte_carlo.png", dpi=150)
     plt.show()
+
+
+def tester_version(version, rendements_estimation, rendements_test, niveau):
+    """Une ligne du tableau : dépassements observés, p-value binomiale et p-value Monte Carlo."""
+    mu = rendements_estimation.mean()
+    sigma = rendements_estimation.std()
+    var = var_normale(rendements_estimation, niveau)
+    n = len(rendements_test)
+    observe = len(trouver_depassements(rendements_test, var))
+    p = 1 - niveau
+    nombres_simules = simuler_depassements(n, mu, sigma, var, NB_SIMULATIONS)
+    p_binomiale = p_value_binomiale(observe, n, p)
+    p_monte_carlo = (nombres_simules >= observe).mean()
+    ligne = {
+        "Version": version,
+        "n": n,
+        "Observés": observe,
+        "Attendus": round(n * p, 1),
+        "p binomiale": f"{p_binomiale:.2e}",
+        "p Monte Carlo": f"{p_monte_carlo:.4f}",
+        "Rejet à 5 %": "oui" if p_binomiale < SEUIL else "non",
+    }
+    return ligne, nombres_simules, observe
